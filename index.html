@@ -1,0 +1,1813 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Ho'oponopono — Diário de Cura</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   RESET & CSS VARIABLES
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --pink: #E91E8C;
+  --pink-dark: #C01070;
+  --pink-light: #F5A0D4;
+  --pink-pale: #FDE8F4;
+  --purple: #6A1FA2;
+  --purple-dark: #4A0E75;
+  --purple-mid: #8E4EC6;
+  --purple-light: #D4A8F0;
+  --purple-pale: #F0E6FA;
+  --gold: #F5C842;
+  --gold-dark: #C9A020;
+  --bg: #FFF8FD;
+  --surface: #FFFFFF;
+  --surface2: #FDF0FA;
+  --text: #1A0A20;
+  --text2: #5A3870;
+  --text3: #9E7AB5;
+  --border: #E8D0F5;
+  --radius: 12px;
+  --radius-lg: 18px;
+  --shadow: 0 2px 16px rgba(106,31,162,0.10);
+  --sidebar-w: 220px;
+}
+
+[data-theme="dark"] {
+  --bg: #0F0518;
+  --surface: #1C0A2E;
+  --surface2: #251040;
+  --text: #F5E6FF;
+  --text2: #C9A8E8;
+  --text3: #7A5595;
+  --border: #3D1F5E;
+  --pink-pale: #3D0A28;
+  --purple-pale: #1E0A35;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  transition: background .3s, color .3s;
+  -webkit-text-size-adjust: 100%;
+}
+
+button { cursor: pointer; font-family: 'Inter', sans-serif; }
+input, textarea, select {
+  font-family: 'Inter', sans-serif;
+  background: var(--surface);
+  color: var(--text);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  width: 100%;
+  font-size: 14px;
+  outline: none;
+  transition: border .2s;
+  -webkit-appearance: none;
+}
+input:focus, textarea:focus, select:focus { border-color: var(--pink); }
+textarea { resize: vertical; min-height: 90px; }
+label { font-size: 13px; font-weight: 500; color: var(--text2); display: block; margin-bottom: 5px; }
+h1, h2, h3 { font-family: 'Playfair Display', serif; }
+
+/* ============================================================
+   LAYOUT
+   ============================================================ */
+.app { display: flex; min-height: 100vh; }
+
+.sidebar {
+  width: var(--sidebar-w);
+  background: var(--surface);
+  border-right: 1.5px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  transition: background .3s, border .3s;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+}
+
+.logo { padding: 24px 20px 16px; border-bottom: 1.5px solid var(--border); }
+.logo-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 17px;
+  font-weight: 900;
+  color: var(--pink);
+  letter-spacing: -.3px;
+}
+.logo-sub {
+  font-size: 10px;
+  color: var(--text3);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+
+/* Sync status indicator */
+.sync-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 20px;
+  border-bottom: 1.5px solid var(--border);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .3px;
+  transition: all .3s;
+}
+.sync-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  transition: background .3s;
+}
+.sync-status.connecting .sync-dot { background: var(--gold); animation: pulse 1.2s infinite; }
+.sync-status.synced .sync-dot { background: #2ECC71; }
+.sync-status.error .sync-dot { background: #E74C3C; }
+.sync-status.connecting { color: var(--gold-dark); }
+.sync-status.synced { color: #1A7A40; }
+.sync-status.error { color: #C0392B; }
+[data-theme="dark"] .sync-status.synced { color: #5EE89A; }
+[data-theme="dark"] .sync-status.error { color: #FF6B6B; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+.nav { flex: 1; padding: 12px 0; }
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 20px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text2);
+  border-left: 3px solid transparent;
+  transition: all .15s;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.nav-item:hover { background: var(--purple-pale); color: var(--purple); }
+.nav-item.active { background: var(--pink-pale); color: var(--pink); border-left-color: var(--pink); }
+.nav-icon { font-size: 16px; width: 18px; text-align: center; }
+.sidebar-footer { padding: 16px 20px; border-top: 1.5px solid var(--border); }
+
+.main { flex: 1; overflow: auto; display: flex; flex-direction: column; min-width: 0; }
+
+.topbar {
+  background: var(--surface);
+  border-bottom: 1.5px solid var(--border);
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+.topbar-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text);
+}
+.topbar-right { display: flex; align-items: center; gap: 10px; }
+.content { padding: 24px; flex: 1; max-width: 1100px; width: 100%; margin: 0 auto; }
+
+/* ============================================================
+   BUTTONS
+   ============================================================ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 18px;
+  border-radius: var(--radius);
+  font-size: 13px;
+  font-weight: 600;
+  border: none;
+  transition: all .15s;
+  cursor: pointer;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn-primary { background: var(--pink); color: #fff; }
+.btn-primary:hover { background: var(--pink-dark); }
+.btn-secondary { background: transparent; border: 1.5px solid var(--border); color: var(--text2); }
+.btn-secondary:hover { border-color: var(--pink); color: var(--pink); }
+.btn-purple { background: var(--purple); color: #fff; }
+.btn-purple:hover { background: var(--purple-dark); }
+.btn-ghost { background: transparent; color: var(--text3); border: none; padding: 7px 10px; font-size: 13px; }
+.btn-ghost:hover { color: var(--pink); }
+.btn-icon { width: 36px; height: 36px; padding: 0; justify-content: center; font-size: 16px; border-radius: 8px; }
+
+/* ============================================================
+   CARDS
+   ============================================================ */
+.card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  transition: background .3s;
+}
+.stat-card { background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius); padding: 16px; text-align: center; }
+.stat-val { font-family: 'Playfair Display', serif; font-size: 30px; font-weight: 700; color: var(--pink); line-height: 1; }
+.stat-label { font-size: 11px; color: var(--text3); margin-top: 5px; font-weight: 600; letter-spacing: .5px; text-transform: uppercase; }
+.grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; }
+
+/* ============================================================
+   PROGRESS
+   ============================================================ */
+.progress-wrap { background: var(--surface2); border-radius: 100px; height: 10px; overflow: hidden; }
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--pink), var(--purple));
+  border-radius: 100px;
+  transition: width .5s cubic-bezier(.4,0,.2,1);
+}
+
+/* ============================================================
+   BADGES
+   ============================================================ */
+.badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 100px; font-size: 11px; font-weight: 600; letter-spacing: .3px; }
+.badge-pink { background: var(--pink-pale); color: var(--pink); }
+.badge-purple { background: var(--purple-pale); color: var(--purple-mid); }
+.badge-gold { background: #FFF8DC; color: var(--gold-dark); }
+.badge-success { background: #E6F9EE; color: #1A7A40; }
+.badge-muted { background: var(--surface2); color: var(--text3); }
+[data-theme="dark"] .badge-success { background: #0A2E1A; color: #5EE89A; }
+[data-theme="dark"] .badge-gold { background: #2A2000; color: #F5C842; }
+
+/* ============================================================
+   PAGES
+   ============================================================ */
+.page { display: none; }
+.page.active { display: block; }
+
+/* ============================================================
+   DASHBOARD
+   ============================================================ */
+.dash-hero {
+  background: linear-gradient(135deg, var(--purple-dark), var(--pink-dark));
+  border-radius: var(--radius-lg);
+  padding: 24px 28px;
+  color: #fff;
+  margin-bottom: 20px;
+  position: relative;
+  overflow: hidden;
+}
+.dash-hero::before { content:'✦'; position:absolute; right:28px; top:12px; font-size:80px; opacity:.12; line-height:1; pointer-events:none; }
+.dash-hero-date { font-size: 11px; opacity: .7; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 8px; }
+.dash-hero-phrase { font-family: 'Playfair Display', serif; font-size: 21px; font-weight: 700; line-height: 1.3; margin-bottom: 6px; }
+.dash-hero-sub { font-size: 13px; opacity: .75; }
+
+.quote-card {
+  background: linear-gradient(135deg, var(--purple-pale), var(--pink-pale));
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  text-align: center;
+  margin-bottom: 20px;
+}
+.quote-text { font-family: 'Playfair Display', serif; font-size: 15px; color: var(--purple); line-height: 1.6; font-style: italic; }
+.quote-author { font-size: 12px; color: var(--text3); margin-top: 8px; }
+
+/* ============================================================
+   PRACTICE AREA
+   ============================================================ */
+.practice-area {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  text-align: center;
+}
+.mantra-display { font-family: 'Playfair Display', serif; font-size: 18px; color: var(--purple); margin-bottom: 4px; }
+.counter-big { font-family: 'Playfair Display', serif; font-size: 72px; font-weight: 900; color: var(--pink); line-height: 1; margin: 12px 0; }
+.rep-buttons { display: flex; justify-content: center; gap: 8px; margin: 16px 0; flex-wrap: wrap; }
+.rep-btn {
+  background: var(--surface2);
+  border: 1.5px solid var(--border);
+  color: var(--text2);
+  border-radius: 10px;
+  padding: 8px 20px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.rep-btn:hover, .rep-btn:active { border-color: var(--pink); color: var(--pink); background: var(--pink-pale); }
+.big-btn {
+  background: linear-gradient(135deg, var(--pink), var(--purple));
+  color: #fff;
+  border: none;
+  border-radius: 18px;
+  padding: 18px 52px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform .1s, box-shadow .2s;
+  box-shadow: 0 6px 30px rgba(233,30,140,.3);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.big-btn:active { transform: scale(.97); }
+.big-btn:hover { box-shadow: 0 10px 40px rgba(233,30,140,.4); }
+
+/* ============================================================
+   TIMER
+   ============================================================ */
+.timer-display { font-family: 'Playfair Display', serif; font-size: 48px; font-weight: 700; color: var(--purple); letter-spacing: 2px; }
+.timer-controls { display: flex; gap: 10px; justify-content: center; margin-top: 12px; flex-wrap: wrap; }
+
+/* ============================================================
+   CALENDAR
+   ============================================================ */
+.cal-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 4px; }
+.cal-cell {
+  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all .15s;
+  border: 1.5px solid transparent;
+  background: var(--surface2);
+  color: var(--text2);
+  -webkit-tap-highlight-color: transparent;
+}
+.cal-cell:hover { border-color: var(--pink); color: var(--pink); }
+.cal-cell.has-data { background: var(--pink-pale); color: var(--pink); font-weight: 600; }
+.cal-cell.today { border-color: var(--purple); background: var(--purple-pale); color: var(--purple); font-weight: 700; }
+.cal-cell.empty { background: transparent; border-color: transparent; cursor: default; }
+.cal-reps { font-size: 9px; margin-top: 1px; opacity: .8; }
+.cal-day-header { font-size: 10px; color: var(--text3); text-align: center; padding: 6px 0; font-weight: 600; letter-spacing: .5px; }
+
+/* ============================================================
+   BAR CHART
+   ============================================================ */
+.bar-chart { display: flex; align-items: flex-end; gap: 5px; height: 120px; margin-top: 8px; }
+.bar-wrap { display: flex; flex-direction: column; align-items: center; flex: 1; gap: 3px; height: 100%; }
+.bar { width: 100%; background: linear-gradient(180deg, var(--pink), var(--purple)); border-radius: 4px 4px 0 0; min-height: 3px; transition: height .5s cubic-bezier(.4,0,.2,1); }
+.bar-label { font-size: 9px; color: var(--text3); }
+
+/* ============================================================
+   DIARY
+   ============================================================ */
+.diary-entry {
+  border-left: 3px solid var(--pink);
+  padding: 12px 16px;
+  background: var(--surface2);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  margin-bottom: 10px;
+}
+.diary-date { font-size: 11px; color: var(--text3); margin-bottom: 4px; }
+.diary-text { font-size: 14px; color: var(--text); line-height: 1.6; }
+
+/* ============================================================
+   INTENTION CARD
+   ============================================================ */
+.intent-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  margin-bottom: 12px;
+  transition: all .2s;
+}
+.intent-card:hover { border-color: var(--pink-light); box-shadow: var(--shadow); }
+.intent-title { font-family: 'Playfair Display', serif; font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+.intent-desc { font-size: 12px; color: var(--text3); margin-bottom: 12px; line-height: 1.5; }
+.intent-meta { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+
+/* ============================================================
+   ACHIEVEMENTS
+   ============================================================ */
+.achievement {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: var(--surface2);
+  border-radius: var(--radius);
+  border: 1.5px solid var(--border);
+  transition: all .2s;
+}
+.achievement.earned { border-color: var(--gold); background: #FFFBEE; }
+[data-theme="dark"] .achievement.earned { background: #2A2000; }
+.ach-icon { font-size: 26px; width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--surface); border: 1.5px solid var(--border); flex-shrink: 0; }
+.achievement.earned .ach-icon { background: #FFF8DC; border-color: var(--gold); }
+.ach-name { font-size: 13px; font-weight: 600; color: var(--text); }
+.ach-desc { font-size: 11px; color: var(--text3); margin-top: 2px; }
+.ach-locked { opacity: .4; }
+
+/* ============================================================
+   MODAL
+   ============================================================ */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(10,0,20,.6);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(3px);
+  padding: 16px;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  width: min(520px, 100%);
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0,0,0,.3);
+}
+.modal-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; }
+.modal-title { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; }
+.form-group { margin-bottom: 16px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+.toast-container {
+  position: fixed;
+  bottom: 80px;
+  right: 16px;
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: calc(100vw - 32px);
+}
+.toast {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: var(--shadow);
+  animation: slideIn .3s ease;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.toast.success { border-left: 4px solid var(--pink); }
+.toast.warn { border-left: 4px solid var(--gold); }
+.toast.err { border-left: 4px solid #E74C3C; }
+@keyframes slideIn { from{transform:translateX(40px);opacity:0} to{transform:translateX(0);opacity:1} }
+
+/* ============================================================
+   SECTION HEADER
+   ============================================================ */
+.section-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; flex-wrap: wrap; gap: 8px; }
+.section-title { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 700; }
+.section-sub { font-size: 13px; color: var(--text3); margin-top: 2px; }
+
+/* ============================================================
+   STREAK
+   ============================================================ */
+.streak-display {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(135deg,#FFF3DC,#FFF8EE);
+  border: 1.5px solid var(--gold);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+}
+[data-theme="dark"] .streak-display { background: linear-gradient(135deg,#2A1E00,#3A2800); }
+.streak-fire { font-size: 26px; }
+.streak-num { font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 900; color: var(--gold-dark); line-height: 1; }
+.streak-text { font-size: 12px; color: var(--gold-dark); font-weight: 600; }
+
+/* ============================================================
+   THEME TOGGLE
+   ============================================================ */
+.theme-btn {
+  background: var(--surface2);
+  border: 1.5px solid var(--border);
+  border-radius: 100px;
+  width: 50px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  padding: 3px;
+  cursor: pointer;
+  transition: all .3s;
+}
+.theme-knob { width: 18px; height: 18px; border-radius: 50%; background: var(--pink); transition: transform .3s; flex-shrink: 0; }
+[data-theme="dark"] .theme-knob { transform: translateX(24px); }
+
+/* ============================================================
+   MISC
+   ============================================================ */
+.divider { height: 1px; background: var(--border); margin: 20px 0; }
+.empty-state { text-align: center; padding: 40px 20px; color: var(--text3); }
+.empty-state-icon { font-size: 36px; margin-bottom: 12px; }
+.empty-state p { font-size: 14px; }
+.search-wrap { position: relative; }
+.search-wrap input { padding-left: 36px; }
+.search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text3); font-size: 14px; pointer-events: none; }
+select option { background: var(--surface); }
+
+/* Loading overlay */
+.loading-overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  transition: opacity .5s;
+}
+.loading-overlay.hidden { opacity: 0; pointer-events: none; }
+.loading-logo { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 900; color: var(--pink); }
+.loading-sub { font-size: 13px; color: var(--text3); }
+.loading-spinner {
+  width: 36px; height: 36px;
+  border: 3px solid var(--border);
+  border-top-color: var(--pink);
+  border-radius: 50%;
+  animation: spin .8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ============================================================
+   MOBILE BOTTOM NAV
+   ============================================================ */
+.mobile-nav {
+  display: none;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--surface);
+  border-top: 1.5px solid var(--border);
+  z-index: 100;
+  padding-bottom: env(safe-area-inset-bottom, 0);
+}
+.mobile-nav-items { display: flex; justify-content: space-around; }
+.mobile-nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 12px;
+  cursor: pointer;
+  color: var(--text3);
+  font-size: 9px;
+  letter-spacing: .3px;
+  text-transform: uppercase;
+  font-weight: 600;
+  -webkit-tap-highlight-color: transparent;
+  min-width: 50px;
+}
+.mobile-nav-item.active { color: var(--pink); }
+.mobile-nav-item span:first-child { font-size: 20px; }
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 768px) {
+  .sidebar { display: none; }
+  .mobile-nav { display: block; }
+  .content { padding: 16px; padding-bottom: 72px; }
+  .grid-4 { grid-template-columns: repeat(2,1fr); }
+  .grid-2 { grid-template-columns: 1fr; }
+  .grid-3 { grid-template-columns: 1fr; }
+  .form-row { grid-template-columns: 1fr; }
+  .counter-big { font-size: 56px; }
+  .practice-area { padding: 20px 16px; }
+  .big-btn { padding: 16px 36px; font-size: 15px; }
+  .topbar { padding: 12px 16px; }
+  .topbar-title { font-size: 16px; }
+  .toast-container { bottom: 72px; left: 16px; }
+}
+
+@media (max-width: 480px) {
+  .grid-4 { grid-template-columns: repeat(2,1fr); }
+  .stat-val { font-size: 24px; }
+  .bar-chart { height: 90px; }
+  .timer-display { font-size: 38px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Loading overlay -->
+<div class="loading-overlay" id="loading-overlay">
+  <div class="loading-logo">Ho'oponopono</div>
+  <div class="loading-spinner"></div>
+  <div class="loading-sub" id="loading-msg">Conectando ao banco de dados...</div>
+</div>
+
+<div class="app">
+
+  <!-- ======================== SIDEBAR ======================== -->
+  <nav class="sidebar">
+    <div class="logo">
+      <div class="logo-title">Ho'oponopono</div>
+      <div class="logo-sub">Diário de Cura</div>
+    </div>
+
+    <!-- Sync status -->
+    <div class="sync-status connecting" id="sync-status">
+      <div class="sync-dot"></div>
+      <span id="sync-text">Conectando...</span>
+    </div>
+
+    <div class="nav">
+      <div class="nav-item active" data-page="dashboard"><span class="nav-icon">✦</span>Dashboard</div>
+      <div class="nav-item" data-page="intentions"><span class="nav-icon">🌸</span>Intenções</div>
+      <div class="nav-item" data-page="practice"><span class="nav-icon">🙏</span>Prática</div>
+      <div class="nav-item" data-page="diary"><span class="nav-icon">📖</span>Diário</div>
+      <div class="nav-item" data-page="calendar"><span class="nav-icon">🗓</span>Calendário</div>
+      <div class="nav-item" data-page="reports"><span class="nav-icon">📊</span>Relatórios</div>
+      <div class="nav-item" data-page="achievements"><span class="nav-icon">🏅</span>Conquistas</div>
+      <div class="nav-item" data-page="settings"><span class="nav-icon">⚙</span>Configurações</div>
+    </div>
+    <div class="sidebar-footer">
+      <div style="font-size:11px;color:var(--text3);text-align:center">Feito com amor ❤</div>
+    </div>
+  </nav>
+
+  <!-- ======================== MAIN ======================== -->
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-title" id="page-title">Dashboard</div>
+      <div class="topbar-right">
+        <button class="theme-btn" id="theme-btn"><div class="theme-knob"></div></button>
+        <button class="btn btn-primary" onclick="openIntentionModal()">+ Intenção</button>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- ========== DASHBOARD ========== -->
+      <div class="page active" id="page-dashboard">
+        <div class="dash-hero">
+          <div class="dash-hero-date" id="current-date"></div>
+          <div class="dash-hero-phrase">Sinto muito. Me perdoa. Te amo. Obrigado.</div>
+          <div class="dash-hero-sub">A cura começa dentro de você.</div>
+        </div>
+        <div class="quote-card">
+          <div class="quote-text" id="quote-text"></div>
+          <div class="quote-author" id="quote-author"></div>
+        </div>
+        <div class="grid-4" style="margin-bottom:20px">
+          <div class="stat-card"><div class="stat-val" id="stat-total-practices">0</div><div class="stat-label">Práticas</div></div>
+          <div class="stat-card"><div class="stat-val" id="stat-total-reps">0</div><div class="stat-label">Repetições</div></div>
+          <div class="stat-card"><div class="stat-val" id="stat-intentions">0</div><div class="stat-label">Intenções</div></div>
+          <div class="stat-card"><div class="stat-val" id="stat-streak">0</div><div class="stat-label">Dias seguidos</div></div>
+        </div>
+        <div class="card" style="margin-bottom:16px">
+          <div class="section-header" style="margin-bottom:10px">
+            <div>
+              <div class="section-title" style="font-size:15px">Meta diária</div>
+              <div class="section-sub" id="daily-goal-text">0 / 108 hoje</div>
+            </div>
+            <span class="badge badge-pink" id="daily-pct">0%</span>
+          </div>
+          <div class="progress-wrap"><div class="progress-fill" id="daily-progress-fill" style="width:0%"></div></div>
+        </div>
+        <div class="grid-2" style="margin-bottom:16px">
+          <div class="card">
+            <div class="section-title" style="font-size:15px;margin-bottom:10px">Esta semana</div>
+            <div class="bar-chart" id="week-chart"></div>
+          </div>
+          <div class="card">
+            <div class="section-title" style="font-size:15px;margin-bottom:10px">Sequência</div>
+            <div class="streak-display">
+              <div class="streak-fire">🔥</div>
+              <div>
+                <div class="streak-num" id="streak-big">0</div>
+                <div class="streak-text">dias consecutivos</div>
+              </div>
+            </div>
+            <div style="margin-top:12px">
+              <div style="font-size:12px;color:var(--text3);margin-bottom:4px">Intenção ativa</div>
+              <div style="font-size:13px;font-weight:600;color:var(--text)" id="active-intention-name">Nenhuma</div>
+            </div>
+          </div>
+        </div>
+        <div class="section-header">
+          <div class="section-title">Intenções recentes</div>
+          <button class="btn btn-secondary" onclick="showPage('intentions')">Ver todas</button>
+        </div>
+        <div id="recent-intentions-list"></div>
+      </div>
+
+      <!-- ========== INTENTIONS ========== -->
+      <div class="page" id="page-intentions">
+        <div class="section-header">
+          <div>
+            <div class="section-title">Minhas intenções</div>
+            <div class="section-sub">Foque sua energia e amor em cada intenção</div>
+          </div>
+          <button class="btn btn-primary" onclick="openIntentionModal()">+ Nova</button>
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">
+          <button class="btn btn-secondary" style="font-size:12px" onclick="filterIntentions('all')">Todas</button>
+          <button class="btn btn-secondary" style="font-size:12px" onclick="filterIntentions('andamento')">Em andamento</button>
+          <button class="btn btn-secondary" style="font-size:12px" onclick="filterIntentions('concluido')">Concluídas</button>
+          <button class="btn btn-secondary" style="font-size:12px" onclick="filterIntentions('pausado')">Pausadas</button>
+        </div>
+        <div id="intentions-list"></div>
+      </div>
+
+      <!-- ========== PRACTICE ========== -->
+      <div class="page" id="page-practice">
+        <div class="grid-2" style="margin-bottom:20px">
+          <div>
+            <label>Intenção ativa</label>
+            <select id="practice-intention-select" onchange="updatePracticeView()"></select>
+          </div>
+          <div style="display:flex;align-items:flex-end">
+            <div class="streak-display" style="flex:1">
+              <div class="streak-fire">🙏</div>
+              <div>
+                <div class="streak-num" id="practice-today-reps">0</div>
+                <div class="streak-text">rep. hoje</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="practice-area" style="margin-bottom:20px">
+          <div id="intention-phrase-wrap" style="display:none;margin-bottom:16px;padding:12px 16px;background:var(--purple-pale);border-radius:var(--radius);border-left:4px solid var(--purple-mid)">
+            <div style="font-size:10px;color:var(--text3);font-weight:600;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:4px">Minha intenção</div>
+            <div id="intention-phrase-text" style="font-family:'Playfair Display',serif;font-size:16px;font-style:italic;color:var(--purple);line-height:1.5"></div>
+          </div>
+          <div class="mantra-display">Sinto muito — Me perdoa — Te amo — Obrigado</div>
+          <div class="counter-big" id="practice-counter">0</div>
+          <div class="progress-wrap" style="max-width:360px;margin:0 auto 12px">
+            <div class="progress-fill" id="practice-progress" style="width:0%"></div>
+          </div>
+          <div style="font-size:13px;color:var(--text3);margin-bottom:16px" id="practice-progress-text">0 / 108</div>
+          <div class="rep-buttons">
+            <button class="rep-btn" onclick="addReps(1)">+1</button>
+            <button class="rep-btn" onclick="addReps(10)">+10</button>
+            <button class="rep-btn" onclick="addReps(108)">+108</button>
+          </div>
+          <button class="big-btn" onclick="addReps(1)">Adicionar Repetição</button>
+          <div style="margin-top:14px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+            <button class="btn btn-secondary" onclick="resetCounter()">Zerar</button>
+            <button class="btn btn-purple" onclick="savePractice()">💾 Salvar sessão</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="section-header" style="margin-bottom:12px">
+            <div class="section-title" style="font-size:16px">Cronômetro</div>
+          </div>
+          <div style="text-align:center">
+            <div class="timer-display" id="timer-display">00:00:00</div>
+            <div class="timer-controls">
+              <button class="btn btn-purple" onclick="startTimer()" id="timer-start-btn">▶ Iniciar</button>
+              <button class="btn btn-secondary" onclick="pauseTimer()" id="timer-pause-btn" style="display:none">⏸ Pausar</button>
+              <button class="btn btn-ghost" onclick="resetTimer()">↺ Reiniciar</button>
+            </div>
+            <div style="margin-top:12px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+              <button class="btn btn-secondary" style="font-size:11px" onclick="setTimerPreset(5)">5 min</button>
+              <button class="btn btn-secondary" style="font-size:11px" onclick="setTimerPreset(10)">10 min</button>
+              <button class="btn btn-secondary" style="font-size:11px" onclick="setTimerPreset(20)">20 min</button>
+              <button class="btn btn-secondary" style="font-size:11px" onclick="setTimerPreset(30)">30 min</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== DIARY ========== -->
+      <div class="page" id="page-diary">
+        <div class="section-header">
+          <div>
+            <div class="section-title">Diário espiritual</div>
+            <div class="section-sub">Registre percepções e sentimentos</div>
+          </div>
+        </div>
+        <div class="card" style="margin-bottom:20px">
+          <div class="form-group">
+            <label>Intenção relacionada</label>
+            <select id="diary-intention-select"></select>
+          </div>
+          <div class="form-group">
+            <label>Sentimentos e percepções</label>
+            <textarea id="diary-text" placeholder="O que você sentiu durante a prática hoje?..."></textarea>
+          </div>
+          <div style="display:flex;justify-content:flex-end">
+            <button class="btn btn-primary" onclick="saveDiaryEntry()">💜 Registrar</button>
+          </div>
+        </div>
+        <div class="section-header">
+          <div class="section-title" style="font-size:16px">Registros anteriores</div>
+          <div class="search-wrap" style="width:180px">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="diary-search" placeholder="Pesquisar..." oninput="filterDiary(this.value)">
+          </div>
+        </div>
+        <div id="diary-list"></div>
+      </div>
+
+      <!-- ========== CALENDAR ========== -->
+      <div class="page" id="page-calendar">
+        <div class="section-header">
+          <div>
+            <div class="section-title" id="cal-title">Junho 2025</div>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-secondary btn-icon" onclick="changeMonth(-1)">←</button>
+            <button class="btn btn-secondary btn-icon" onclick="changeMonth(1)">→</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="cal-grid" style="margin-bottom:8px">
+            <div class="cal-day-header">Dom</div>
+            <div class="cal-day-header">Seg</div>
+            <div class="cal-day-header">Ter</div>
+            <div class="cal-day-header">Qua</div>
+            <div class="cal-day-header">Qui</div>
+            <div class="cal-day-header">Sex</div>
+            <div class="cal-day-header">Sáb</div>
+          </div>
+          <div class="cal-grid" id="cal-grid"></div>
+        </div>
+        <div style="margin-top:12px;display:flex;gap:12px;align-items:center;font-size:12px;color:var(--text3);flex-wrap:wrap">
+          <div style="display:flex;align-items:center;gap:5px"><div style="width:12px;height:12px;background:var(--pink-pale);border-radius:3px"></div>Com prática</div>
+          <div style="display:flex;align-items:center;gap:5px"><div style="width:12px;height:12px;background:var(--purple-pale);border:1.5px solid var(--purple);border-radius:3px"></div>Hoje</div>
+        </div>
+      </div>
+
+      <!-- ========== REPORTS ========== -->
+      <div class="page" id="page-reports">
+        <div class="section-title" style="margin-bottom:16px">Relatórios e estatísticas</div>
+        <div class="grid-4" style="margin-bottom:20px">
+          <div class="stat-card"><div class="stat-val" id="rep-total-all">0</div><div class="stat-label">Total geral</div></div>
+          <div class="stat-card"><div class="stat-val" id="rep-this-week">0</div><div class="stat-label">Esta semana</div></div>
+          <div class="stat-card"><div class="stat-val" id="rep-this-month">0</div><div class="stat-label">Este mês</div></div>
+          <div class="stat-card"><div class="stat-val" id="rep-daily-avg">0</div><div class="stat-label">Média diária</div></div>
+        </div>
+        <div class="grid-2" style="margin-bottom:16px">
+          <div class="card">
+            <div class="section-title" style="font-size:15px;margin-bottom:10px">Últimos 7 dias</div>
+            <div class="bar-chart" id="report-week-chart" style="height:140px"></div>
+          </div>
+          <div class="card">
+            <div class="section-title" style="font-size:15px;margin-bottom:10px">Últimos 30 dias</div>
+            <div class="bar-chart" id="report-month-chart" style="height:140px"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="section-title" style="font-size:15px;margin-bottom:12px">Ranking de intenções</div>
+          <div id="ranking-list"></div>
+        </div>
+      </div>
+
+      <!-- ========== ACHIEVEMENTS ========== -->
+      <div class="page" id="page-achievements">
+        <div class="section-header">
+          <div>
+            <div class="section-title">Conquistas</div>
+            <div class="section-sub" id="ach-progress-text">0 / 12 desbloqueadas</div>
+          </div>
+        </div>
+        <div class="progress-wrap" style="margin-bottom:20px">
+          <div class="progress-fill" id="ach-progress" style="width:0%"></div>
+        </div>
+        <div id="achievements-list" style="display:flex;flex-direction:column;gap:10px"></div>
+      </div>
+
+      <!-- ========== SETTINGS ========== -->
+      <div class="page" id="page-settings">
+        <div class="section-title" style="margin-bottom:18px">Configurações</div>
+        <div class="card" style="margin-bottom:14px">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+            <div class="section-title" style="font-size:15px">Status da sincronização</div>
+          </div>
+          <div class="sync-status connecting" id="sync-status-settings" style="border-radius:var(--radius);border:1.5px solid var(--border);padding:10px 14px">
+            <div class="sync-dot"></div>
+            <span id="sync-text-settings">Conectando...</span>
+          </div>
+        </div>
+        <div class="card" style="margin-bottom:14px">
+          <div class="section-title" style="font-size:15px;margin-bottom:14px">Metas</div>
+          <div class="form-group">
+            <label>Meta diária de repetições</label>
+            <input type="number" id="setting-daily-goal" value="108" min="1">
+          </div>
+          <button class="btn btn-primary" onclick="saveSettings()">Salvar</button>
+        </div>
+        <div class="card" style="margin-bottom:14px">
+          <div class="section-title" style="font-size:15px;margin-bottom:14px">Aparência</div>
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <span style="font-size:14px;color:var(--text2)">Modo escuro</span>
+            <button class="theme-btn" id="theme-btn2"><div class="theme-knob"></div></button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="section-title" style="font-size:15px;margin-bottom:14px">Dados</div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px">
+            <button class="btn btn-secondary" onclick="exportData()">📤 Exportar JSON</button>
+            <button class="btn" style="background:#FEE;color:#C00;border:1.5px solid #FCC" onclick="clearData()">🗑 Limpar tudo</button>
+          </div>
+          <div style="margin-top:10px;font-size:12px;color:var(--text3)">⚠ Limpar tudo remove permanentemente todos os dados do servidor compartilhado.</div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- Mobile nav -->
+<div class="mobile-nav">
+  <div class="mobile-nav-items">
+    <div class="mobile-nav-item active" data-page="dashboard"><span>✦</span>Home</div>
+    <div class="mobile-nav-item" data-page="intentions"><span>🌸</span>Intenções</div>
+    <div class="mobile-nav-item" data-page="practice"><span>🙏</span>Prática</div>
+    <div class="mobile-nav-item" data-page="diary"><span>📖</span>Diário</div>
+    <div class="mobile-nav-item" data-page="settings"><span>⚙</span>Config</div>
+  </div>
+</div>
+
+<!-- Intention Modal -->
+<div class="modal-overlay" id="intention-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title">Nova intenção</div>
+      <button class="btn btn-ghost" onclick="closeIntentionModal()">✕</button>
+    </div>
+    <div class="form-group">
+      <label>Título *</label>
+      <input type="text" id="int-title" placeholder="Ex.: Cura do relacionamento com minha mãe">
+    </div>
+    <div class="form-group">
+      <label>Descrição</label>
+      <textarea id="int-desc" placeholder="Descreva com detalhes o que deseja curar ou transformar..."></textarea>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Meta de repetições</label>
+        <input type="number" id="int-target" value="108" min="1">
+      </div>
+      <div class="form-group">
+        <label>Prazo (opcional)</label>
+        <input type="date" id="int-deadline">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Status</label>
+      <select id="int-status">
+        <option value="andamento">Em andamento</option>
+        <option value="pausado">Pausado</option>
+        <option value="concluido">Concluído</option>
+      </select>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:8px;flex-wrap:wrap">
+      <button class="btn btn-secondary" onclick="closeIntentionModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveIntention()">Salvar intenção</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast container -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- ============================================================
+     FIREBASE + APP SCRIPT (ES MODULE)
+     ============================================================ -->
+<script type="module">
+
+// ── Firebase imports ─────────────────────────────────────────
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+  getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// ── Firebase config ───────────────────────────────────────────
+const firebaseConfig = {
+  apiKey: "AIzaSyDsNGKE1mMAc8-6g-jUZG_2QAf9uioyqx0",
+  authDomain: "calend-ca9e0.firebaseapp.com",
+  projectId: "calend-ca9e0",
+  storageBucket: "calend-ca9e0.firebasestorage.app",
+  messagingSenderId: "1077010914412",
+  appId: "1:1077010914412:web:5d50af6702ad82b7458c49"
+};
+
+const app = initializeApp(firebaseConfig);
+const db  = getFirestore(app);
+const DOC_REF = doc(db, "hooponopono", "dados");
+
+// ── Default data structure ────────────────────────────────────
+function getDefaultData() {
+  return {
+    intentions: [],
+    sessions:   [],
+    diary:      [],
+    settings:   { dailyGoal: 108, theme: 'light' },
+    achievements: {}
+  };
+}
+
+// ── App state ─────────────────────────────────────────────────
+let state = getDefaultData();
+let isSaving = false;
+let pendingSave = null;
+
+// ── Quotes ────────────────────────────────────────────────────
+const QUOTES = [
+  { text: "A cura começa com a responsabilidade total por tudo que você experimenta.", author: "Dr. Ihaleakalá Hew Len" },
+  { text: "Sinto muito. Me perdoa. Te amo. Obrigado. Estas quatro frases limpam memórias que bloqueiam seu caminho.", author: "Ho'oponopono" },
+  { text: "Você não pode curar o que não pode sentir.", author: "Ensinamentos Havaianos" },
+  { text: "A paz começa comigo. Toda mudança começa de dentro.", author: "Ho'oponopono" },
+  { text: "Ao limpar suas memórias, você libera a si mesmo e todos ao seu redor.", author: "Dr. Ihaleakalá Hew Len" },
+  { text: "O amor é a ferramenta mais poderosa de cura que existe.", author: "Ho'oponopono" },
+  { text: "Cada repetição é um passo em direção à paz interior.", author: "Tradição Havaiana" },
+  { text: "Você é o criador da sua realidade. A cura está em suas mãos.", author: "Joe Vitale" },
+];
+
+// ════════════════════════════════════════════════════════════════
+// FIREBASE — Carregar, Salvar, Sincronizar em tempo real
+// ════════════════════════════════════════════════════════════════
+
+/**
+ * carregarDados — busca o documento uma vez ao iniciar.
+ * Usa localStorage como cache offline enquanto conecta.
+ */
+async function carregarDados() {
+  try {
+    // Tenta carregar cache local para mostrar algo enquanto conecta
+    const cache = localStorage.getItem('hooponopono_cache');
+    if (cache) {
+      try { state = JSON.parse(cache); renderCurrentPage(); } catch(e) {}
+    }
+
+    const snap = await getDoc(DOC_REF);
+    if (snap.exists()) {
+      state = snap.data();
+      // Garante estrutura mínima
+      if (!state.intentions)  state.intentions  = [];
+      if (!state.sessions)    state.sessions    = [];
+      if (!state.diary)       state.diary       = [];
+      if (!state.settings)    state.settings    = { dailyGoal: 108, theme: 'light' };
+      if (!state.achievements) state.achievements = {};
+    } else {
+      // Primeiro acesso — cria documento inicial
+      await setDoc(DOC_REF, state);
+    }
+
+    localStorage.setItem('hooponopono_cache', JSON.stringify(state));
+    setSyncStatus('synced');
+    return true;
+  } catch (err) {
+    console.error('carregarDados error:', err);
+    setSyncStatus('error');
+    return false;
+  }
+}
+
+/**
+ * salvarDados — grava o estado atual no Firestore.
+ * Usa debounce para evitar escritas desnecessárias.
+ */
+function salvarDados() {
+  // Atualiza cache local imediatamente
+  try { localStorage.setItem('hooponopono_cache', JSON.stringify(state)); } catch(e) {}
+
+  if (isSaving) {
+    // Agenda re-save após o atual terminar
+    pendingSave = true;
+    return;
+  }
+
+  isSaving = true;
+  setSyncStatus('connecting');
+
+  setDoc(DOC_REF, state)
+    .then(() => {
+      setSyncStatus('synced');
+      isSaving = false;
+      if (pendingSave) { pendingSave = false; salvarDados(); }
+    })
+    .catch(err => {
+      console.error('salvarDados error:', err);
+      setSyncStatus('error');
+      isSaving = false;
+      if (pendingSave) { pendingSave = false; salvarDados(); }
+    });
+}
+
+/**
+ * sincronizarTempoReal — escuta alterações no Firestore em tempo real.
+ * Qualquer usuário que alterar os dados atualiza a tela de todos.
+ */
+function sincronizarTempoReal() {
+  onSnapshot(
+    DOC_REF,
+    (snap) => {
+      if (snap.exists()) {
+        const newData = snap.data();
+        // Só atualiza se não foi uma escrita local em andamento
+        if (!isSaving) {
+          state = newData;
+          if (!state.intentions)  state.intentions  = [];
+          if (!state.sessions)    state.sessions    = [];
+          if (!state.diary)       state.diary       = [];
+          if (!state.settings)    state.settings    = { dailyGoal: 108, theme: 'light' };
+          if (!state.achievements) state.achievements = {};
+
+          localStorage.setItem('hooponopono_cache', JSON.stringify(state));
+          renderCurrentPage();
+          applyTheme(state.settings.theme || 'light', false); // sem re-salvar
+        }
+        setSyncStatus('synced');
+      }
+    },
+    (err) => {
+      console.error('onSnapshot error:', err);
+      setSyncStatus('error');
+    }
+  );
+}
+
+// ── Status do sync ────────────────────────────────────────────
+function setSyncStatus(status) {
+  const labels = { connecting: 'Sincronizando...', synced: 'Sincronizado ✓', error: 'Sem conexão' };
+  ['sync-status', 'sync-status-settings'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.className = 'sync-status ' + status;
+  });
+  ['sync-text', 'sync-text-settings'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = labels[status] || status;
+  });
+}
+
+// ════════════════════════════════════════════════════════════════
+// NAVIGATION
+// ════════════════════════════════════════════════════════════════
+const pageTitles = {
+  dashboard: 'Dashboard', intentions: 'Intenções', practice: 'Área de Prática',
+  diary: 'Diário Espiritual', calendar: 'Calendário', reports: 'Relatórios',
+  achievements: 'Conquistas', settings: 'Configurações'
+};
+
+let currentPage = 'dashboard';
+
+window.showPage = function(name) {
+  currentPage = name;
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item, .mobile-nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  document.querySelectorAll('[data-page="'+name+'"]').forEach(el => el.classList.add('active'));
+  document.getElementById('page-title').textContent = pageTitles[name] || name;
+  renderCurrentPage();
+};
+
+function renderCurrentPage() {
+  const renderers = {
+    dashboard: renderDashboard, intentions: renderIntentions, practice: renderPractice,
+    diary: renderDiary, calendar: renderCalendar, reports: renderReports,
+    achievements: renderAchievements
+  };
+  if (renderers[currentPage]) renderers[currentPage]();
+}
+
+document.querySelectorAll('.nav-item, .mobile-nav-item').forEach(el => {
+  el.addEventListener('click', () => showPage(el.dataset.page));
+});
+
+// ════════════════════════════════════════════════════════════════
+// THEME
+// ════════════════════════════════════════════════════════════════
+function applyTheme(t, save = true) {
+  document.documentElement.setAttribute('data-theme', t);
+  if (save && state.settings.theme !== t) {
+    state.settings.theme = t;
+    salvarDados();
+  }
+}
+
+document.getElementById('theme-btn').addEventListener('click', () => {
+  applyTheme(state.settings.theme === 'dark' ? 'light' : 'dark');
+});
+document.getElementById('theme-btn2').addEventListener('click', () => {
+  applyTheme(state.settings.theme === 'dark' ? 'light' : 'dark');
+});
+
+// ════════════════════════════════════════════════════════════════
+// TOAST
+// ════════════════════════════════════════════════════════════════
+window.toast = function(msg, icon='💜', type='success') {
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.innerHTML = `<span>${icon}</span><span>${msg}</span>`;
+  document.getElementById('toast-container').appendChild(el);
+  setTimeout(() => { el.style.transition='opacity .3s'; el.style.opacity='0'; setTimeout(()=>el.remove(),300); }, 3000);
+};
+
+// ════════════════════════════════════════════════════════════════
+// DASHBOARD
+// ════════════════════════════════════════════════════════════════
+function renderDashboard() {
+  const now = new Date();
+  document.getElementById('current-date').textContent =
+    now.toLocaleDateString('pt-BR', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+
+  const q = QUOTES[Math.floor(Math.random() * QUOTES.length)];
+  document.getElementById('quote-text').textContent  = '" ' + q.text + ' "';
+  document.getElementById('quote-author').textContent = '— ' + q.author;
+
+  const totalReps = (state.sessions || []).reduce((a,s) => a + (s.reps||0), 0);
+  const todayStr  = now.toISOString().slice(0,10);
+  const todayReps = (state.sessions || []).filter(s => s.date === todayStr).reduce((a,s) => a + (s.reps||0), 0);
+  const goal = state.settings.dailyGoal || 108;
+  const pct  = Math.min(100, Math.round(todayReps / goal * 100));
+
+  document.getElementById('stat-total-practices').textContent = (state.sessions||[]).length;
+  document.getElementById('stat-total-reps').textContent      = totalReps.toLocaleString('pt-BR');
+  document.getElementById('stat-intentions').textContent      = (state.intentions||[]).length;
+
+  const streak = calcStreak();
+  document.getElementById('stat-streak').textContent = streak;
+  document.getElementById('streak-big').textContent  = streak;
+
+  document.getElementById('daily-goal-text').textContent = `${todayReps} / ${goal} hoje`;
+  document.getElementById('daily-pct').textContent       = pct + '%';
+  document.getElementById('daily-progress-fill').style.width = pct + '%';
+
+  const active = (state.intentions||[]).find(i => i.status === 'andamento');
+  document.getElementById('active-intention-name').textContent = active ? active.title : 'Nenhuma em andamento';
+
+  renderWeekChart('week-chart');
+
+  const cont   = document.getElementById('recent-intentions-list');
+  const recent = [...(state.intentions||[])].slice(-3).reverse();
+  if (!recent.length) {
+    cont.innerHTML = `<div class="empty-state"><div class="empty-state-icon">🌸</div><p>Nenhuma intenção ainda. Crie sua primeira!</p></div>`;
+  } else {
+    cont.innerHTML = recent.map(intentionCardHTML).join('');
+  }
+}
+
+function calcStreak() {
+  const dates = [...new Set((state.sessions||[]).map(s => s.date))].sort().reverse();
+  if (!dates.length) return 0;
+  let streak = 0, cur = new Date();
+  for (const d of dates) {
+    const check = cur.toISOString().slice(0,10);
+    if (d === check) { streak++; cur.setDate(cur.getDate()-1); }
+    else if (d < check) break;
+  }
+  return streak;
+}
+
+function renderWeekChart(id) {
+  const cont = document.getElementById(id);
+  if (!cont) return;
+  const days = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    const dateStr = d.toISOString().slice(0,10);
+    const reps = (state.sessions||[]).filter(s => s.date === dateStr).reduce((a,s) => a + (s.reps||0), 0);
+    days.push({ label: d.toLocaleDateString('pt-BR',{weekday:'short'}).replace('.',''), reps });
+  }
+  const max = Math.max(...days.map(d => d.reps), 1);
+  cont.innerHTML = days.map(d => `
+    <div class="bar-wrap">
+      <div class="bar" style="height:${Math.round(d.reps/max*100)}%"></div>
+      <div class="bar-label">${d.label}</div>
+    </div>
+  `).join('');
+}
+
+// ════════════════════════════════════════════════════════════════
+// INTENTIONS
+// ════════════════════════════════════════════════════════════════
+let editingIntentionId = null;
+let filterStatus = 'all';
+
+function intentionCardHTML(i) {
+  const reps = (state.sessions||[]).filter(s => s.intentionId === i.id).reduce((a,s) => a + (s.reps||0), 0);
+  const pct  = Math.min(100, Math.round(reps / (i.target||108) * 100));
+  const statusColors  = { andamento:'badge-pink', concluido:'badge-success', pausado:'badge-muted' };
+  const statusLabels  = { andamento:'Em andamento', concluido:'Concluída', pausado:'Pausada' };
+  return `
+    <div class="intent-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;gap:8px">
+        <div class="intent-title">${i.title}</div>
+        <span class="badge ${statusColors[i.status]||'badge-muted'}">${statusLabels[i.status]||i.status}</span>
+      </div>
+      ${i.desc ? `<div class="intent-desc">${i.desc}</div>` : ''}
+      <div class="progress-wrap" style="margin-bottom:6px">
+        <div class="progress-fill" style="width:${pct}%"></div>
+      </div>
+      <div class="intent-meta">
+        <span style="font-size:12px;color:var(--text3)">${reps.toLocaleString('pt-BR')} / ${Number(i.target||108).toLocaleString('pt-BR')} rep. (${pct}%)</span>
+        <div style="display:flex;gap:5px;flex-wrap:wrap">
+          <button class="btn btn-secondary" style="font-size:11px;padding:5px 10px" onclick="selectForPractice('${i.id}')">🙏 Praticar</button>
+          <button class="btn btn-ghost" style="font-size:11px" onclick="editIntention('${i.id}')">✏</button>
+          <button class="btn btn-ghost" style="font-size:11px;color:#C00" onclick="deleteIntention('${i.id}')">✕</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderIntentions() {
+  const list = (state.intentions||[]).filter(i => filterStatus === 'all' || i.status === filterStatus);
+  const cont = document.getElementById('intentions-list');
+  if (!list.length) {
+    cont.innerHTML = `<div class="empty-state"><div class="empty-state-icon">🌸</div><p>Nenhuma intenção. Crie uma nova!</p></div>`;
+    return;
+  }
+  cont.innerHTML = list.map(intentionCardHTML).join('');
+}
+
+window.filterIntentions = function(status) { filterStatus = status; renderIntentions(); };
+
+window.openIntentionModal = function(id) {
+  editingIntentionId = id || null;
+  document.getElementById('modal-title').textContent = id ? 'Editar intenção' : 'Nova intenção';
+  if (id) {
+    const i = (state.intentions||[]).find(x => x.id === id);
+    if (i) {
+      document.getElementById('int-title').value    = i.title;
+      document.getElementById('int-desc').value     = i.desc || '';
+      document.getElementById('int-target').value   = i.target;
+      document.getElementById('int-deadline').value = i.deadline || '';
+      document.getElementById('int-status').value   = i.status;
+    }
+  } else {
+    document.getElementById('int-title').value    = '';
+    document.getElementById('int-desc').value     = '';
+    document.getElementById('int-target').value   = 108;
+    document.getElementById('int-deadline').value = '';
+    document.getElementById('int-status').value   = 'andamento';
+  }
+  document.getElementById('intention-modal').classList.add('open');
+};
+
+window.closeIntentionModal = function() {
+  document.getElementById('intention-modal').classList.remove('open');
+  editingIntentionId = null;
+};
+
+window.saveIntention = function() {
+  const title = document.getElementById('int-title').value.trim();
+  if (!title) { toast('Por favor, adicione um título.', '⚠', 'warn'); return; }
+
+  if (!state.intentions) state.intentions = [];
+
+  const obj = {
+    id:        editingIntentionId || Date.now().toString(),
+    title,
+    desc:      document.getElementById('int-desc').value.trim(),
+    target:    parseInt(document.getElementById('int-target').value) || 108,
+    deadline:  document.getElementById('int-deadline').value,
+    status:    document.getElementById('int-status').value,
+    createdAt: editingIntentionId ? (state.intentions.find(i=>i.id===editingIntentionId)||{}).createdAt : new Date().toISOString()
+  };
+
+  if (editingIntentionId) {
+    const idx = state.intentions.findIndex(i => i.id === editingIntentionId);
+    if (idx > -1) state.intentions[idx] = obj; else state.intentions.push(obj);
+  } else {
+    state.intentions.push(obj);
+  }
+
+  salvarDados();
+  closeIntentionModal();
+  toast(editingIntentionId ? 'Intenção atualizada!' : 'Intenção criada com amor! 🌸');
+  renderIntentions();
+  checkAchievements();
+};
+
+window.editIntention   = id => openIntentionModal(id);
+window.deleteIntention = function(id) {
+  if (!confirm('Remover esta intenção?')) return;
+  state.intentions = (state.intentions||[]).filter(i => i.id !== id);
+  salvarDados();
+  renderIntentions();
+  toast('Intenção removida.', '🗑');
+};
+
+window.selectForPractice = function(id) {
+  showPage('practice');
+  setTimeout(() => {
+    const sel = document.getElementById('practice-intention-select');
+    if (sel) { sel.value = id; updatePracticeView(); }
+  }, 100);
+};
+
+// ════════════════════════════════════════════════════════════════
+// PRACTICE
+// ════════════════════════════════════════════════════════════════
+let currentReps   = 0;
+let timerInterval = null;
+let timerSeconds  = 0;
+let timerRunning  = false;
+let timerPreset   = 0;
+
+function renderPractice() {
+  const sel = document.getElementById('practice-intention-select');
+  const prev = sel.value;
+  sel.innerHTML = `<option value="">— Selecione uma intenção —</option>` +
+    (state.intentions||[]).map(i => `<option value="${i.id}">${i.title}</option>`).join('');
+  if (prev) sel.value = prev;
+
+  const todayStr  = new Date().toISOString().slice(0,10);
+  const todayReps = (state.sessions||[]).filter(s => s.date === todayStr).reduce((a,s) => a + (s.reps||0), 0);
+  document.getElementById('practice-today-reps').textContent = todayReps;
+  updatePracticeView();
+}
+
+window.updatePracticeView = function() {
+  const intentId = document.getElementById('practice-intention-select').value;
+  const intent   = (state.intentions||[]).find(i => i.id === intentId);
+  const target   = intent ? (intent.target||108) : 108;
+  const pct      = Math.min(100, Math.round(currentReps / target * 100));
+
+  document.getElementById('practice-counter').textContent      = currentReps;
+  document.getElementById('practice-progress').style.width     = pct + '%';
+  document.getElementById('practice-progress-text').textContent = `${currentReps} / ${target}`;
+
+  const wrap    = document.getElementById('intention-phrase-wrap');
+  const phraseEl = document.getElementById('intention-phrase-text');
+  if (intent && intent.desc && intent.desc.trim()) {
+    phraseEl.textContent  = intent.desc.trim();
+    wrap.style.display    = 'block';
+  } else {
+    wrap.style.display = 'none';
+  }
+};
+
+window.addReps = function(n) {
+  currentReps += n;
+  updatePracticeView();
+  if (currentReps >= 108 && currentReps - n < 108)
+    toast('108 repetições! 🙏 Namaste!', '✨');
+  const intent = (state.intentions||[]).find(i => i.id === document.getElementById('practice-intention-select').value);
+  if (intent && currentReps >= intent.target)
+    toast(`Meta de ${intent.target} atingida! 🎉`, '🏅');
+};
+
+window.resetCounter  = () => { currentReps = 0; updatePracticeView(); };
+
+window.savePractice = function() {
+  if (currentReps === 0) { toast('Adicione ao menos 1 repetição.', '⚠', 'warn'); return; }
+  if (!state.sessions) state.sessions = [];
+
+  const session = {
+    id:          Date.now().toString(),
+    date:        new Date().toISOString().slice(0,10),
+    timestamp:   new Date().toISOString(),
+    intentionId: document.getElementById('practice-intention-select').value,
+    reps:        currentReps,
+    duration:    timerSeconds
+  };
+  state.sessions.push(session);
+  salvarDados();
+  toast(`Sessão salva! ${currentReps} repetições 💜`);
+  currentReps = 0;
+  updatePracticeView();
+
+  // Atualiza rep. hoje
+  const todayStr  = new Date().toISOString().slice(0,10);
+  const todayReps = state.sessions.filter(s => s.date === todayStr).reduce((a,s) => a + (s.reps||0), 0);
+  document.getElementById('practice-today-reps').textContent = todayReps;
+
+  checkAchievements();
+};
+
+// Timer
+function updateTimerDisplay() {
+  const h = Math.floor(timerSeconds / 3600);
+  const m = Math.floor((timerSeconds % 3600) / 60);
+  const s = timerSeconds % 60;
+  document.getElementById('timer-display').textContent =
+    [h,m,s].map(x => String(x).padStart(2,'0')).join(':');
+}
+
+window.startTimer = function() {
+  if (timerRunning) return;
+  timerRunning = true;
+  document.getElementById('timer-start-btn').style.display = 'none';
+  document.getElementById('timer-pause-btn').style.display = '';
+  timerInterval = setInterval(() => {
+    timerSeconds++;
+    if (timerPreset > 0 && timerSeconds >= timerPreset) {
+      pauseTimer();
+      toast('Meditação concluída! 🧘', '🔔');
+      timerPreset = 0;
+    }
+    updateTimerDisplay();
+  }, 1000);
+};
+
+window.pauseTimer = function() {
+  timerRunning = false;
+  clearInterval(timerInterval);
+  document.getElementById('timer-start-btn').style.display = '';
+  document.getElementById('timer-pause-btn').style.display = 'none';
+};
+
+window.resetTimer = function() {
+  pauseTimer(); timerSeconds = 0; timerPreset = 0; updateTimerDisplay();
+};
+
+window.setTimerPreset = function(min) {
+  resetTimer(); timerPreset = min * 60; startTimer();
+  toast(`Cronômetro de ${min} min iniciado!`, '⏱');
+};
+
+// ════════════════════════════════════════════════════════════════
+// DIARY
+// ════════════════════════════════════════════════════════════════
+function renderDiary() {
+  const sel = document.getElementById('diary-intention-select');
+  sel.innerHTML = `<option value="">— Sem intenção vinculada —</option>` +
+    (state.intentions||[]).map(i => `<option value="${i.id}">${i.title}</option>`).join('');
+  filterDiary('');
+}
+
+window.filterDiary = function(q) {
+  const list = (state.diary||[]).filter(e => !q || e.text.toLowerCase().includes(q.toLowerCase()));
+  const cont = document.getElementById('diary-list');
+  if (!list.length) {
+    cont.innerHTML = `<div class="empty-state"><div class="empty-state-icon">📖</div><p>Nenhum registro ainda.</p></div>`;
+    return;
+  }
+  cont.innerHTML = [...list].reverse().map(e => {
+    const intent = (state.intentions||[]).find(i => i.id === e.intentionId);
+    return `
+      <div class="diary-entry">
+        <div class="diary-date">
+          ${new Date(e.date).toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}
+          ${intent ? ` · <span style="color:var(--pink)">${intent.title}</span>` : ''}
+          <button class="btn btn-ghost" style="float:right;font-size:11px;padding:2px 6px;color:#C00" onclick="deleteDiary('${e.id}')">✕</button>
+        </div>
+        <div class="diary-text">${e.text.replace(/\n/g,'<br>')}</div>
+      </div>`;
+  }).join('');
+};
+
+window.saveDiaryEntry = function() {
+  const text = document.getElementById('diary-text').value.trim();
+  if (!text) { toast('Escreva algo antes de salvar.', '⚠', 'warn'); return; }
+  if (!state.diary) state.diary = [];
+
+  state.diary.push({
+    id:          Date.now().toString(),
+    date:        new Date().toISOString(),
+    intentionId: document.getElementById('diary-intention-select').value,
+    text
+  });
+  salvarDados();
+  document.getElementById('diary-text').value = '';
+  toast('Registro salvo no diário 📖');
+  renderDiary();
+};
+
+window.deleteDiary = function(id) {
+  state.diary = (state.diary||[]).filter(e => e.id !== id);
+  salvarDados();
+  filterDiary('');
+};
+
+// ════════════════════════════════════════════════════════════════
+// CALENDAR
+// ════════════════════════════════════════════════════════════════
+let calYear  = new Date().getFullYear();
+let calMonth = new Date().getMonth();
+
+function renderCalendar() {
+  const months = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+  document.getElementById('cal-title').textContent = `${months[calMonth]} ${calYear}`;
+  const today    = new Date();
+  const todayStr = today.toISOString().slice(0,10);
+  const first    = new Date(calYear, calMonth, 1);
+  const lastDay  = new Date(calYear, calMonth+1, 0).getDate();
+  const startDow = first.getDay();
+
+  const cells = [];
+  for (let i = 0; i < startDow; i++) cells.push(`<div class="cal-cell empty"></div>`);
+  for (let d = 1; d <= lastDay; d++) {
+    const dateStr = `${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const reps    = (state.sessions||[]).filter(s => s.date === dateStr).reduce((a,s) => a + (s.reps||0), 0);
+    const cls     = dateStr === todayStr ? 'today' : reps > 0 ? 'has-data' : '';
+    cells.push(`<div class="cal-cell ${cls}">${d}${reps > 0 ? `<div class="cal-reps">${reps}</div>` : ''}</div>`);
+  }
+  document.getElementById('cal-grid').innerHTML = cells.join('');
+}
+
+window.changeMonth = function(dir) {
+  calMonth += dir;
+  if (calMonth < 0)  { calMonth = 11; calYear--; }
+  if (calMonth > 11) { calMonth = 0;  calYear++; }
+  renderCalendar();
+};
+
+// ════════════════════════════════════════════════════════════════
+// REPORTS
+// ════════════════════════════════════════════════════════════════
+function renderReports() {
+  const now   = new Date();
+  const total = (state.sessions||[]).reduce((a,s) => a + (s.reps||0), 0);
+
+  const weekAgo  = new Date(); weekAgo.setDate(weekAgo.getDate()-7);
+  const weekReps = (state.sessions||[]).filter(s => new Date(s.date) >= weekAgo).reduce((a,s) => a + (s.reps||0), 0);
+
+  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+  const monthReps  = (state.sessions||[]).filter(s => new Date(s.date) >= monthStart).reduce((a,s) => a + (s.reps||0), 0);
+
+  const uniqueDays = new Set((state.sessions||[]).map(s => s.date)).size;
+  const avg        = uniqueDays ? Math.round(total / uniqueDays) : 0;
+
+  document.getElementById('rep-total-all').textContent  = total.toLocaleString('pt-BR');
+  document.getElementById('rep-this-week').textContent  = weekReps.toLocaleString('pt-BR');
+  document.getElementById('rep-this-month').textContent = monthReps.toLocaleString('pt-BR');
+  document.getElementById('rep-daily-avg').textContent  = avg.toLocaleString('pt-BR');
+
+  renderWeekChart('report-week-chart');
+  renderMonthChart('report-month-chart');
+
+  const ranking = (state.intentions||[]).map(i => ({
+    ...i,
+    totalReps: (state.sessions||[]).filter(s => s.intentionId === i.id).reduce((a,s) => a + (s.reps||0), 0)
+  })).sort((a,b) => b.totalReps - a.totalReps);
+
+  const rl = document.getElementById('ranking-list');
+  if (!ranking.length) { rl.innerHTML = '<div style="color:var(--text3);font-size:13px">Nenhuma intenção ainda.</div>'; return; }
+  rl.innerHTML = ranking.map((i,idx) => `
+    <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)">
+      <div style="font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--pink);width:28px">${idx+1}</div>
+      <div style="flex:1">
+        <div style="font-size:13px;font-weight:600">${i.title}</div>
+        <div class="progress-wrap" style="margin-top:4px;height:6px">
+          <div class="progress-fill" style="width:${Math.min(100,Math.round(i.totalReps/(ranking[0].totalReps||1)*100))}%"></div>
+        </div>
+      </div>
+      <div style="font-size:13px;font-weight:600;color:var(--pink)">${i.totalReps.toLocaleString('pt-BR')}</div>
+    </div>`).join('');
+}
+
+function renderMonthChart(id) {
+  const cont = document.getElementById(id);
+  if (!cont) return;
+  const days = [];
+  for (let i = 29; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    const dateStr = d.toISOString().slice(0,10);
+    const reps    = (state.sessions||[]).filter(s => s.date === dateStr).reduce((a,s) => a + (s.reps||0), 0);
+    days.push({ label: i % 5 === 0 ? String(d.getDate()) : '', reps });
+  }
+  const max = Math.max(...days.map(d => d.reps), 1);
+  cont.innerHTML = days.map(d => `
+    <div class="bar-wrap">
+      <div class="bar" style="height:${Math.round(d.reps/max*100)}%"></div>
+      <div class="bar-label">${d.label}</div>
+    </div>`).join('');
+}
+
+// ════════════════════════════════════════════════════════════════
+// ACHIEVEMENTS
+// ════════════════════════════════════════════════════════════════
+const ACHIEVEMENTS_DEF = [
+  { id:'first_rep',    icon:'🌱', name:'Primeiro passo',       desc:'Realize sua primeira repetição', check: s => (s.sessions||[]).reduce((a,x)=>a+(x.reps||0),0) >= 1 },
+  { id:'rep_108',      icon:'🙏', name:'Número sagrado',       desc:'Alcance 108 repetições',         check: s => (s.sessions||[]).reduce((a,x)=>a+(x.reps||0),0) >= 108 },
+  { id:'rep_1000',     icon:'🌟', name:'Mil mantras',          desc:'Alcance 1.000 repetições',       check: s => (s.sessions||[]).reduce((a,x)=>a+(x.reps||0),0) >= 1000 },
+  { id:'rep_10000',    icon:'💎', name:'Mestre da cura',       desc:'Alcance 10.000 repetições',      check: s => (s.sessions||[]).reduce((a,x)=>a+(x.reps||0),0) >= 10000 },
+  { id:'streak_3',     icon:'🔥', name:'Chama acesa',          desc:'3 dias consecutivos',            check: () => calcStreak() >= 3 },
+  { id:'streak_7',     icon:'⚡', name:'Semana inteira',       desc:'7 dias consecutivos',            check: () => calcStreak() >= 7 },
+  { id:'streak_30',    icon:'🌙', name:'Mês sagrado',          desc:'30 dias consecutivos',           check: () => calcStreak() >= 30 },
+  { id:'intentions_3', icon:'🌸', name:'Jardim de intenções',  desc:'Crie 3 intenções',               check: s => (s.intentions||[]).length >= 3 },
+  { id:'diary_1',      icon:'✍', name:'Primeira palavra',     desc:'Primeira entrada no diário',     check: s => (s.diary||[]).length >= 1 },
+  { id:'diary_5',      icon:'📖', name:'Escriba espiritual',   desc:'5 entradas no diário',           check: s => (s.diary||[]).length >= 5 },
+  { id:'session_10',   icon:'🧘', name:'Praticante dedicado',  desc:'10 sessões salvas',              check: s => (s.sessions||[]).length >= 10 },
+  { id:'goal_reached', icon:'🎯', name:'Meta cumprida',        desc:'Conclua uma intenção',           check: s => (s.intentions||[]).some(i => i.status === 'concluido') },
+];
+
+function checkAchievements() {
+  if (!state.achievements) state.achievements = {};
+  let newEarned = false;
+  ACHIEVEMENTS_DEF.forEach(a => {
+    if (!state.achievements[a.id] && a.check(state)) {
+      state.achievements[a.id] = new Date().toISOString();
+      newEarned = true;
+      toast(`Conquista desbloqueada: ${a.name} ${a.icon}`, '🏅');
+    }
+  });
+  if (newEarned) salvarDados();
+}
+
+function renderAchievements() {
+  const earned = ACHIEVEMENTS_DEF.filter(a => state.achievements && state.achievements[a.id]).length;
+  document.getElementById('ach-progress-text').textContent = `${earned} / ${ACHIEVEMENTS_DEF.length} desbloqueadas`;
+  document.getElementById('ach-progress').style.width = Math.round(earned/ACHIEVEMENTS_DEF.length*100) + '%';
+  document.getElementById('achievements-list').innerHTML = ACHIEVEMENTS_DEF.map(a => {
+    const e = !!(state.achievements && state.achievements[a.id]);
+    return `
+      <div class="achievement ${e ? 'earned' : 'ach-locked'}">
+        <div class="ach-icon">${a.icon}</div>
+        <div>
+          <div class="ach-name">${a.name}</div>
+          <div class="ach-desc">${a.desc}${e ? ` · <span style="color:var(--gold-dark)">Conquistado!</span>` : ''}</div>
+        </div>
+        ${e ? `<span class="badge badge-gold" style="margin-left:auto">✓</span>` : ''}
+      </div>`;
+  }).join('');
+}
+
+// ════════════════════════════════════════════════════════════════
+// SETTINGS
+// ════════════════════════════════════════════════════════════════
+window.saveSettings = function() {
+  if (!state.settings) state.settings = {};
+  state.settings.dailyGoal = parseInt(document.getElementById('setting-daily-goal').value) || 108;
+  salvarDados();
+  toast('Configurações salvas!', '⚙');
+};
+
+window.exportData = function() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json'});
+  const a    = document.createElement('a');
+  a.href     = URL.createObjectURL(blob);
+  a.download = `hooponopono_backup_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  toast('Backup exportado!', '📤');
+};
+
+window.clearData = function() {
+  if (!confirm('Apagar TODOS os dados do servidor? Esta ação não pode ser desfeita.')) return;
+  state = getDefaultData();
+  salvarDados();
+  toast('Dados apagados.', '🗑');
+  renderDashboard();
+};
+
+// ════════════════════════════════════════════════════════════════
+// INIT — Carrega, aplica tema, inicia sincronização em tempo real
+// ════════════════════════════════════════════════════════════════
+async function init() {
+  // Mostra loading
+  const overlay = document.getElementById('loading-overlay');
+  const loadMsg  = document.getElementById('loading-msg');
+
+  // Tenta carregar do Firestore
+  const ok = await carregarDados();
+
+  if (ok) {
+    loadMsg.textContent = 'Carregado com sucesso!';
+  } else {
+    loadMsg.textContent = 'Modo offline — dados locais';
+    toast('Sem conexão. Usando cache local.', '⚠', 'warn');
+  }
+
+  // Aplica tema salvo
+  applyTheme(state.settings?.theme || 'light', false);
+
+  // Atualiza campo de meta nas config
+  const goalInput = document.getElementById('setting-daily-goal');
+  if (goalInput) goalInput.value = state.settings?.dailyGoal || 108;
+
+  // Renderiza página inicial
+  renderDashboard();
+
+  // Remove overlay com fade
+  setTimeout(() => {
+    overlay.classList.add('hidden');
+    setTimeout(() => overlay.remove(), 500);
+  }, 600);
+
+  // Inicia listener de tempo real
+  sincronizarTempoReal();
+}
+
+// Inicia o app
+init();
+
+</script>
+</body>
+</html>
